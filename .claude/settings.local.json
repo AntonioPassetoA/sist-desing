@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(start *)",
+      "mcp__Neon__list_organizations",
+      "mcp__Neon__create_project",
+      "mcp__Neon__prepare_database_migration",
+      "mcp__Neon__run_sql",
+      "mcp__Neon__complete_database_migration",
+      "Bash(npm --version)",
+      "Bash(npx --yes create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias \"@/*\" --use-npm --turbopack --yes)",
+      "Bash(mv mockup *)",
+      "Bash(mv _mockup_tmp mockup)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "fireflies-docs"
+  ]
+}
