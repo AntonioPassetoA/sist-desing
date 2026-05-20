@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pauta — Protótipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=Geist:wght@300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F2EDE3;
+    --bg-2:#EDE6D8;
+    --surface:#FAF6EE;
+    --surface-2:#F7F2E6;
+    --ink:#15110D;
+    --ink-soft:#3A332B;
+    --muted:#7A7066;
+    --line:#DDD2BD;
+    --line-soft:#E8DFCB;
+    --accent:#B43B14;      /* terracota */
+    --accent-deep:#8C2B0C;
+    --forest:#1F5A3A;
+    --amber:#A86A05;
+    --ocean:#0E4B70;
+    --plum:#5B2A6E;
+    --shadow: 0 1px 0 rgba(21,17,13,.04), 0 12px 28px -18px rgba(21,17,13,.18);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font-family:'Geist',system-ui,sans-serif;font-weight:400;letter-spacing:-.005em;-webkit-font-smoothing:antialiased}
+  body{min-height:100vh;background-image:
+    radial-gradient(circle at 15% 10%, rgba(180,59,20,.04), transparent 40%),
+    radial-gradient(circle at 85% 90%, rgba(31,90,58,.04), transparent 40%);
+    background-attachment: fixed;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.07 0 0 0 0 0.05 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity:.4;mix-blend-mode:multiply;
+  }
+
+  /* ------- Prototype nav ------- */
+  .proto-bar{
+    position:sticky;top:0;z-index:50;
+    background:rgba(21,17,13,.95);color:#F2EDE3;
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid rgba(242,237,227,.1);
+  }
+  .proto-bar-inner{
+    max-width:1400px;margin:0 auto;padding:14px 28px;
+    display:flex;align-items:center;gap:22px;flex-wrap:wrap;
+  }
+  .proto-brand{
+    font-family:'Fraunces',serif;font-weight:500;font-size:18px;
+    font-style:italic;letter-spacing:-.02em;
+    display:flex;align-items:center;gap:10px;
+  }
+  .proto-brand-dot{width:8px;height:8px;background:var(--accent);border-radius:50%}
+  .proto-bar-tag{
+    font-family:'JetBrains Mono',monospace;font-size:10px;
+    color:rgba(242,237,227,.5);text-transform:uppercase;letter-spacing:.15em;
+    padding-left:14px;border-left:1px solid rgba(242,237,227,.15);
+  }
+  .proto-tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+  .proto-tab{
+    background:transparent;border:none;color:rgba(242,237,227,.6);
+    font-family:'Geist',sans-serif;font-size:12.5px;font-weight:500;
+    padding:9px 14px;border-radius:8px;cursor:pointer;transition:all .2s;
+    letter-spacing:-.005em;display:flex;align-items:center;gap:7px;
+  }
+  .proto-tab:hover{color:#F2EDE3;background:rgba(242,237,227,.06)}
+  .proto-tab.active{color:#15110D;background:#F2EDE3}
+  .proto-tab .role{
+    font-family:'JetBrains Mono',monospace;font-size:9px;
+    padding:2px 5px;border-radius:3px;letter-spacing:.05em;
+  }
+  .proto-tab .role.des{background:rgba(180,59,20,.2);color:#FFA98A}
+  .proto-tab .role.dou{background:rgba(31,90,58,.2);color:#7FCBA4}
+  .proto-tab.active .role.des{background:rgba(180,59,20,.15);color:var(--accent)}
+  .proto-tab.active .role.dou{background:rgba(31,90,58,.15);color:var(--forest)}
+
+  /* ------- Screen container ------- */
+  .screen{display:none;position:relative;z-index:1}
+  .screen.active{display:block;animation:fade .35s ease-out}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  /* =============================================================
+     SCREEN: LOGIN
+     ============================================================= */
+  .login-wrap{min-height:calc(100vh - 56px);display:grid;grid-template-columns:1.1fr .9fr}
+  .login-art{
+    background:#15110D;color:#F2EDE3;position:relative;overflow:hidden;
+    display:flex;flex-direction:column;justify-content:space-between;padding:48px;
+  }
+  .login-art::before{
+    content:"";position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(180,59,20,.18), transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(31,90,58,.15), transparent 50%);
+  }
+  .login-art-top{position:relative;z-index:2;display:flex;align-items:center;gap:12px}
+  .logo-mark{
+    width:38px;height:38px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent) 0%, var(--accent-deep) 100%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;font-weight:600;color:#F2EDE3;font-size:20px;
+    box-shadow: 0 6px 20px -8px rgba(180,59,20,.5);
+  }
+  .login-art-logo-text{font-family:'Fraunces',serif;font-weight:500;font-size:24px;font-style:italic;letter-spacing:-.02em}
+  .login-art-hero{position:relative;z-index:2;max-width:520px}
+  .login-art-eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;
+    letter-spacing:.2em;color:rgba(242,237,227,.5);margin-bottom:24px;
+  }
+  .login-art-hero h1{
+    font-family:'Fraunces',serif;font-weight:400;font-size:64px;line-height:1.02;
+    letter-spacing:-.035em;margin-bottom:28px;font-variation-settings:"SOFT" 60;
+  }
+  .login-art-hero h1 em{font-style:italic;font-weight:300;color:#FFA98A;font-variation-settings:"SOFT" 100}
+  .login-art-hero p{font-size:15px;line-height:1.65;color:rgba(242,237,227,.65);max-width:420px}
+  .login-art-foot{
+    position:relative;z-index:2;display:flex;justify-content:space-between;
+    align-items:flex-end;font-family:'JetBrains Mono',monospace;font-size:10.5px;
+    text-transform:uppercase;letter-spacing:.15em;color:rgba(242,237,227,.35);
+  }
+
+  .login-form{display:flex;flex-direction:column;justify-content:center;padding:48px 64px;position:relative}
+  .login-form-inner{max-width:380px;width:100%;margin:0 auto}
+  .login-form h2{font-family:'Fraunces',serif;font-weight:400;font-size:38px;letter-spacing:-.025em;margin-bottom:8px}
+  .login-form .sub{color:var(--muted);font-size:14.5px;margin-bottom:36px}
+  .field{margin-bottom:18px}
+  .field label{
+    display:block;font-family:'JetBrains Mono',monospace;font-size:10px;
+    text-transform:uppercase;letter-spacing:.15em;color:var(--muted);margin-bottom:8px;
+  }
+  .field input{
+    width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);
+    padding:10px 0;font-family:'Geist',sans-serif;font-size:16px;color:var(--ink);
+    transition:border-color .2s;outline:none;
+  }
+  .field input:focus{border-bottom-color:var(--accent)}
+  .field input::placeholder{color:#B8AE9F}
+  .login-row{display:flex;justify-content:space-between;align-items:center;margin:8px 0 30px}
+  .check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);cursor:pointer}
+  .check input{accent-color:var(--accent)}
+  .link{color:var(--accent);font-size:13px;text-decoration:none;font-weight:500}
+  .link:hover{text-decoration:underline}
+  .btn-primary{
+    width:100%;background:var(--ink);color:#F2EDE3;border:none;
+    padding:16px 24px;border-radius:6px;font-family:'Geist',sans-serif;
+    font-weight:500;font-size:15px;letter-spacing:-.005em;cursor:pointer;
+    transition:all .2s;display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  .btn-primary:hover{background:var(--accent);transform:translateY(-1px);box-shadow:0 8px 20px -8px rgba(180,59,20,.45)}
+  .login-divider{display:flex;align-items:center;gap:14px;margin:30px 0;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.15em}
+  .login-divider::before,.login-divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  .role-pick{display:flex;gap:10px}
+  .role-pick button{
+    flex:1;background:var(--surface);border:1px solid var(--line);
+    padding:14px;border-radius:6px;cursor:pointer;text-align:left;
+    transition:all .2s;font-family:'Geist',sans-serif;
+  }
+  .role-pick button:hover{border-color:var(--ink);transform:translateY(-1px)}
+  .role-pick .rp-label{display:block;font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.15em;color:var(--muted);margin-bottom:6px}
+  .role-pick .rp-title{font-size:14px;font-weight:500;color:var(--ink)}
+
+  /* =============================================================
+     APP SHELL (designer / doutor)
+     ============================================================= */
+  .app{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 56px)}
+  .sidebar{
+    background:var(--surface);border-right:1px solid var(--line-soft);
+    padding:28px 18px;display:flex;flex-direction:column;
+  }
+  .sb-brand{display:flex;align-items:center;gap:10px;padding:0 8px 24px;border-bottom:1px solid var(--line-soft);margin-bottom:18px}
+  .sb-brand-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent-deep));display:flex;align-items:center;justify-content:center;color:#F2EDE3;font-family:'Fraunces',serif;font-weight:600;font-size:16px}
+  .sb-brand-name{font-family:'Fraunces',serif;font-weight:500;font-style:italic;font-size:20px;letter-spacing:-.02em}
+  .sb-section{font-family:'JetBrains Mono',monospace;font-size:9.5px;text-transform:uppercase;letter-spacing:.18em;color:var(--muted);padding:14px 8px 6px}
+  .sb-nav a{
+    display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:6px;
+    color:var(--ink-soft);text-decoration:none;font-size:13.5px;font-weight:500;
+    transition:all .15s;margin-bottom:1px;
+  }
+  .sb-nav a:hover{background:var(--surface-2);color:var(--ink)}
+  .sb-nav a.active{background:var(--ink);color:#F2EDE3}
+  .sb-nav a .ico{width:16px;height:16px;flex-shrink:0;opacity:.9}
+  .sb-nav a .count{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--line-soft);color:var(--muted);padding:2px 7px;border-radius:10px}
+  .sb-nav a.active .count{background:rgba(242,237,227,.15);color:#F2EDE3}
+  .sb-footer{margin-top:auto;padding-top:18px;border-top:1px solid var(--line-soft)}
+  .sb-user{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer;transition:background .15s}
+  .sb-user:hover{background:var(--surface-2)}
+  .sb-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#B43B14,#5B2A6E);color:#F2EDE3;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:12px;font-family:'Fraunces',serif}
+  .sb-user-meta{display:flex;flex-direction:column;line-height:1.25}
+  .sb-user-name{font-size:13px;font-weight:500;color:var(--ink)}
+  .sb-user-role{font-size:11px;color:var(--muted)}
+
+  .main{padding:0;overflow:hidden}
+  .topbar{
+    display:flex;align-items:center;gap:14px;padding:22px 36px;
+    border-bottom:1px solid var(--line-soft);background:var(--bg);
+  }
+  .search{
+    flex:1;max-width:480px;background:var(--surface);border:1px solid var(--line-soft);
+    border-radius:8px;padding:9px 14px;display:flex;align-items:center;gap:10px;
+    transition:border-color .2s;
+  }
+  .search:focus-within{border-color:var(--ink)}
+  .search svg{flex-shrink:0;opacity:.5}
+  .search input{flex:1;border:none;background:transparent;outline:none;font-family:'Geist',sans-serif;font-size:13.5px;color:var(--ink)}
+  .search kbd{font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 6px;background:var(--bg-2);border:1px solid var(--line);border-radius:4px;color:var(--muted)}
+  .topbar-actions{display:flex;align-items:center;gap:10px;margin-left:auto}
+  .icon-btn{background:transparent;border:1px solid var(--line);width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-soft);transition:all .15s;position:relative}
+  .icon-btn:hover{background:var(--surface)}
+  .icon-btn .dot{position:absolute;top:7px;right:8px;width:7px;height:7px;background:var(--accent);border-radius:50%;border:2px solid var(--bg)}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:6px;font-family:'Geist',sans-serif;font-weight:500;font-size:13.5px;cursor:pointer;transition:all .15s;border:none;text-decoration:none;color:inherit}
+  .btn-dark{background:var(--ink);color:#F2EDE3}
+  .btn-dark:hover{background:var(--accent)}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .btn-ghost:hover{background:var(--surface)}
+
+  .content{padding:36px}
+
+  /* ------- Designer Dashboard ------- */
+  .page-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:32px;gap:24px}
+  .page-eyebrow{font-family:'JetBrains Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.18em;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:10px}
+  .page-eyebrow::before{content:"";width:18px;height:1px;background:var(--accent)}
+  .page-title{font-family:'Fraunces',serif;font-weight:400;font-size:54px;letter-spacing:-.03em;line-height:1;color:var(--ink)}
+  .page-title em{font-style:italic;font-weight:300;color:var(--accent)}
+  .page-sub{color:var(--muted);font-size:14px;margin-top:10px;max-width:560px;line-height:1.55}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);border-radius:12px;overflow:hidden;margin-bottom:36px}
+  .stat{background:var(--surface);padding:22px 24px;position:relative}
+  .stat-label{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:var(--muted);margin-bottom:14px}
+  .stat-value{font-family:'Fraunces',serif;font-weight:400;font-size:42px;letter-spacing:-.025em;line-height:1;color:var(--ink)}
+  .stat-trend{display:inline-flex;align-items:center;gap:5px;margin-top:10px;font-size:12px;font-family:'JetBrains Mono',monospace}
+  .stat-trend.up{color:var(--forest)}
+  .stat-trend.down{color:var(--accent)}
+  .stat-bar{position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--line-soft)}
+  .stat-bar::after{content:"";position:absolute;left:0;top:0;bottom:0;background:var(--accent);width:var(--w,30%)}
+
+  .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+  .filter-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:100px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;color:var(--ink-soft);cursor:pointer;transition:all .15s;font-weight:500}
+  .filter-chip:hover{border-color:var(--ink)}
+  .filter-chip.active{background:var(--ink);color:#F2EDE3;border-color:var(--ink)}
+  .filter-chip .cnt{font-family:'JetBrains Mono',monospace;font-size:10px;opacity:.6}
+  .filter-chip.active .cnt{opacity:.8}
+
+  .roteiros{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;overflow:hidden}
+  .rot-row{display:grid;grid-template-columns:90px 1fr 200px 140px 120px 50px;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line-soft);gap:18px;transition:background .15s;cursor:pointer}
+  .rot-row:last-child{border-bottom:none}
+  .rot-row:hover{background:var(--surface-2)}
+  .rot-row.header{background:var(--surface-2);font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:var(--muted);padding:11px 22px;cursor:default}
+  .rot-row.header:hover{background:var(--surface-2)}
+  .rot-id{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);font-weight:500}
+  .rot-title{font-family:'Fraunces',serif;font-size:19px;font-weight:400;letter-spacing:-.015em;color:var(--ink);line-height:1.2;margin-bottom:3px}
+  .rot-snippet{font-size:12.5px;color:var(--muted);line-height:1.3;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .rot-doutor{display:flex;align-items:center;gap:10px}
+  .rot-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#F2EDE3;font-size:11px;font-weight:500;font-family:'Fraunces',serif;flex-shrink:0}
+  .rot-doutor-meta{line-height:1.25}
+  .rot-doutor-name{font-size:13px;font-weight:500;color:var(--ink)}
+  .rot-doutor-spec{font-size:11px;color:var(--muted)}
+
+  .status{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 9px;border-radius:100px;font-size:11.5px;font-weight:500;font-family:'Geist',sans-serif;border:1px solid currentColor;background:transparent}
+  .status .pip{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .status.pendente{color:var(--amber);background:rgba(168,106,5,.07)}
+  .status.gravado{color:var(--ocean);background:rgba(14,75,112,.07)}
+  .status.edicao{color:var(--plum);background:rgba(91,42,110,.07)}
+  .status.pronto{color:var(--forest);background:rgba(31,90,58,.08)}
+
+  .rot-date{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)}
+  .rot-date strong{color:var(--ink);font-weight:500;display:block;font-size:13px;font-family:'Geist',sans-serif;margin-bottom:2px}
+
+  .rot-action{display:flex;justify-content:flex-end}
+  .arrow{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink-soft);transition:all .2s}
+  .rot-row:hover .arrow{background:var(--ink);color:#F2EDE3}
+
+  /* ------- Novo roteiro ------- */
+  .new-grid{display:grid;grid-template-columns:1fr 380px;gap:36px;align-items:start}
+  .form-card{background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;padding:36px}
+  .form-section{margin-bottom:30px}
+  .form-section:last-child{margin-bottom:0}
+  .form-section h3{font-family:'Fraunces',serif;font-weight:400;font-size:22px;letter-spacing:-.02em;margin-bottom:4px}
+  .form-section .help{font-size:13px;color:var(--muted);margin-bottom:18px}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .field-block{margin-bottom:16px}
+  .field-block:last-child{margin-bottom:0}
+  .field-block label{display:block;font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:var(--muted);margin-bottom:7px}
+  .input,.textarea,.select{
+    width:100%;background:var(--bg);border:1px solid var(--line);border-radius:7px;
+    padding:11px 13px;font-family:'Geist',sans-serif;font-size:14px;color:var(--ink);
+    transition:border-color .15s;outline:none;
+  }
+  .input:focus,.textarea:focus,.select:focus{border-color:var(--ink)}
+  .textarea{resize:vertical;min-height:130px;font-family:'Fraunces',serif;font-size:16px;line-height:1.55;letter-spacing:-.005em}
+  .select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%2315110D' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;cursor:pointer}
+
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .tag{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:var(--bg-2);border-radius:100px;font-size:11.5px;color:var(--ink-soft);cursor:pointer;border:1px solid transparent;transition:all .15s}
+  .tag:hover{border-color:var(--line)}
+  .tag.selected{background:var(--ink);color:#F2EDE3}
+
+  .upload-zone{border:1.5px dashed var(--line);border-radius:10px;padding:24px;text-align:center;cursor:pointer;transition:all .15s;background:var(--bg)}
+  .upload-zone:hover{border-color:var(--ink);background:var(--surface-2)}
+  .upload-zone .ico-up{width:36px;height:36px;border-radius:50%;background:var(--bg-2);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;color:var(--ink-soft)}
+  .upload-zone h4{font-family:'Fraunces',serif;font-size:16px;font-weight:500;margin-bottom:4px}
+  .upload-zone p{font-size:12px;color:var(--muted)}
+
+  .side-card{background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;padding:24px;margin-bottom:18px}
+  .side-card h4{font-family:'Fraunces',serif;font-weight:500;font-size:16px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .side-card h4 .dot-c{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .side-card p{font-size:13px;line-height:1.55;color:var(--muted)}
+  .side-card ul{list-style:none;font-size:13px}
+  .side-card li{padding:9px 0;display:flex;align-items:flex-start;gap:10px;border-bottom:1px dashed var(--line-soft)}
+  .side-card li:last-child{border-bottom:none}
+  .side-card li .num{width:20px;height:20px;border-radius:50%;background:var(--ink);color:#F2EDE3;font-size:11px;font-family:'JetBrains Mono',monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+
+  .form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;padding-top:24px;border-top:1px solid var(--line-soft)}
+
+  /* ------- Doutor dashboard ------- */
+  .dou-wrap{background:var(--bg)}
+  .dou-hero{padding:48px 36px 36px;background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 100%);position:relative;overflow:hidden;border-bottom:1px solid var(--line-soft)}
+  .dou-hero::before{
+    content:"";position:absolute;top:-40px;right:-40px;width:280px;height:280px;
+    background:radial-gradient(circle,rgba(180,59,20,.1),transparent 70%);
+    pointer-events:none;
+  }
+  .dou-greet{font-family:'Fraunces',serif;font-weight:400;font-size:52px;letter-spacing:-.03em;line-height:1.05;max-width:720px;position:relative;z-index:1}
+  .dou-greet em{font-style:italic;font-weight:300;color:var(--accent)}
+  .dou-sub{margin-top:16px;color:var(--muted);font-size:15px;line-height:1.5;max-width:560px;position:relative;z-index:1}
+  .dou-summary{display:flex;gap:18px;margin-top:32px;position:relative;z-index:1}
+  .dou-summary-item{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--surface);border:1px solid var(--line-soft);border-radius:12px}
+  .ds-num{font-family:'Fraunces',serif;font-weight:400;font-size:32px;line-height:1;letter-spacing:-.025em}
+  .ds-lbl{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.12em;line-height:1.3}
+
+  .dou-content{padding:36px}
+  .dou-section-title{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px}
+  .dou-section-title h2{font-family:'Fraunces',serif;font-weight:400;font-size:30px;letter-spacing:-.02em}
+  .dou-section-title h2 em{font-style:italic;color:var(--muted);font-weight:300}
+
+  .dou-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+  .dou-card{background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;padding:24px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+  .dou-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--ink)}
+  .dou-card.urgent{border-color:rgba(180,59,20,.3);background:linear-gradient(180deg,rgba(180,59,20,.04) 0%,var(--surface) 50%)}
+  .dou-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+  .dou-card-id{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.05em}
+  .dou-card-title{font-family:'Fraunces',serif;font-weight:400;font-size:24px;letter-spacing:-.015em;line-height:1.15;margin-bottom:10px;color:var(--ink)}
+  .dou-card-desc{font-size:13.5px;line-height:1.5;color:var(--ink-soft);margin-bottom:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .dou-card-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .meta-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;background:var(--bg-2);border-radius:100px;font-size:11px;color:var(--ink-soft)}
+  .dou-card-foot{display:flex;justify-content:space-between;align-items:center;padding-top:16px;border-top:1px solid var(--line-soft)}
+  .deadline{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft)}
+  .deadline strong{color:var(--accent);font-weight:500}
+  .dou-card-cta{display:inline-flex;align-items:center;gap:7px;color:var(--ink);font-weight:500;font-size:13px}
+  .dou-card:hover .dou-card-cta{color:var(--accent)}
+
+  /* ------- Doutor roteiro detail (view + upload) ------- */
+  .doc-back{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;text-decoration:none;margin-bottom:20px;font-weight:500}
+  .doc-back:hover{color:var(--ink)}
+  .doc-head{display:grid;grid-template-columns:1fr auto;gap:32px;padding-bottom:30px;border-bottom:1px solid var(--line-soft);margin-bottom:30px;align-items:end}
+  .doc-meta-line{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+  .doc-id{font-family:'JetBrains Mono',monospace;font-size:11.5px;padding:4px 9px;background:var(--bg-2);border-radius:4px;color:var(--ink-soft)}
+  .doc-title{font-family:'Fraunces',serif;font-weight:400;font-size:48px;letter-spacing:-.03em;line-height:1.05;margin-bottom:14px}
+  .doc-title em{font-style:italic;font-weight:300;color:var(--accent)}
+  .doc-by{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13.5px}
+  .doc-actions{display:flex;gap:10px}
+
+  .doc-grid{display:grid;grid-template-columns:1fr 360px;gap:36px;align-items:start}
+  .doc-script{background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;padding:36px 42px;font-family:'Fraunces',serif;font-size:18px;line-height:1.7;letter-spacing:-.005em;color:var(--ink-soft)}
+  .doc-script h3{font-family:'Fraunces',serif;font-weight:500;font-size:28px;letter-spacing:-.02em;color:var(--ink);margin:0 0 14px;font-style:italic}
+  .doc-script h3:not(:first-child){margin-top:28px}
+  .doc-script p{margin-bottom:14px}
+  .doc-script .scene{font-family:'JetBrains Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.18em;color:var(--accent);margin-bottom:8px;margin-top:24px}
+  .doc-script .scene:first-child{margin-top:0}
+
+  .doc-side{display:flex;flex-direction:column;gap:18px}
+  .upload-big{background:var(--ink);color:#F2EDE3;border-radius:14px;padding:30px;position:relative;overflow:hidden}
+  .upload-big::before{content:"";position:absolute;top:-50px;right:-50px;width:200px;height:200px;background:radial-gradient(circle,rgba(180,59,20,.3),transparent 70%);pointer-events:none}
+  .upload-big-eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.18em;opacity:.6;margin-bottom:12px}
+  .upload-big h3{font-family:'Fraunces',serif;font-weight:400;font-size:26px;letter-spacing:-.02em;line-height:1.15;margin-bottom:14px}
+  .upload-big p{font-size:13px;opacity:.7;line-height:1.55;margin-bottom:20px}
+  .upload-actions{display:flex;flex-direction:column;gap:8px}
+  .upload-btn{
+    display:flex;align-items:center;gap:12px;padding:14px 16px;
+    background:rgba(242,237,227,.07);border:1px solid rgba(242,237,227,.15);
+    border-radius:10px;cursor:pointer;transition:all .15s;color:#F2EDE3;text-align:left;
+    font-family:'Geist',sans-serif;width:100%;
+  }
+  .upload-btn:hover{background:rgba(242,237,227,.12);border-color:rgba(242,237,227,.3)}
+  .upload-btn .ico-big{width:36px;height:36px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .upload-btn-text{display:flex;flex-direction:column}
+  .upload-btn-text strong{font-weight:500;font-size:14px;margin-bottom:2px}
+  .upload-btn-text span{font-size:11.5px;opacity:.6}
+
+  .checklist{background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;padding:24px}
+  .checklist h4{font-family:'Fraunces',serif;font-weight:500;font-size:16px;margin-bottom:14px}
+  .checklist ul{list-style:none}
+  .checklist li{display:flex;align-items:flex-start;gap:10px;padding:9px 0;font-size:13px;color:var(--ink-soft);line-height:1.45;border-bottom:1px dashed var(--line-soft)}
+  .checklist li:last-child{border-bottom:none}
+  .checklist li .chk{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+  .checklist li.done .chk{background:var(--forest);border-color:var(--forest);color:#F2EDE3}
+  .checklist li.done{color:var(--muted);text-decoration:line-through}
+
+  /* avatar palette */
+  .av-1{background:linear-gradient(135deg,#B43B14,#8C2B0C)}
+  .av-2{background:linear-gradient(135deg,#1F5A3A,#0E4B70)}
+  .av-3{background:linear-gradient(135deg,#5B2A6E,#B43B14)}
+  .av-4{background:linear-gradient(135deg,#A86A05,#5B2A6E)}
+  .av-5{background:linear-gradient(135deg,#0E4B70,#1F5A3A)}
+
+  @media (max-width: 1100px){
+    .new-grid,.doc-grid{grid-template-columns:1fr}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .login-wrap{grid-template-columns:1fr}
+    .login-art{display:none}
+    .rot-row{grid-template-columns:60px 1fr 100px 50px;font-size:13px}
+    .rot-row > .rot-doutor,.rot-row > .rot-date{display:none}
+    .rot-row.header > .rot-doutor,.rot-row.header > .rot-date{display:none}
+    .app{grid-template-columns:1fr}
+    .sidebar{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     PROTOTYPE NAVIGATION
+     ========================================================= -->
+<div class="proto-bar">
+  <div class="proto-bar-inner">
+    <div class="proto-brand">
+      <span class="proto-brand-dot"></span>
+      <span>Pauta</span>
+    </div>
+    <span class="proto-bar-tag">Protótipo · v0.1</span>
+    <div class="proto-tabs">
+      <button class="proto-tab active" data-screen="login">Login</button>
+      <button class="proto-tab" data-screen="des-dash"><span class="role des">Des</span>Dashboard</button>
+      <button class="proto-tab" data-screen="des-novo"><span class="role des">Des</span>Novo roteiro</button>
+      <button class="proto-tab" data-screen="dou-dash"><span class="role dou">Dou</span>Painel doutor</button>
+      <button class="proto-tab" data-screen="dou-rot"><span class="role dou">Dou</span>Roteiro + upload</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     SCREEN 1 — LOGIN
+     ========================================================= -->
+<section class="screen active" id="login">
+  <div class="login-wrap">
+    <div class="login-art">
+      <div class="login-art-top">
+        <div class="logo-mark">P</div>
+        <div class="login-art-logo-text">Pauta</div>
+      </div>
+      <div class="login-art-hero">
+        <div class="login-art-eyebrow">— Estúdio interno</div>
+        <h1>Do <em>roteiro</em> ao corte final, em um só lugar.</h1>
+        <p>Designers escrevem. Doutores gravam. Os arquivos chegam organizados no Drive da empresa — sem grupos de WhatsApp, sem links perdidos.</p>
+      </div>
+      <div class="login-art-foot">
+        <span>v0.1 · 2026</span>
+        <span>São Paulo · Brasil</span>
+      </div>
+    </div>
+    <div class="login-form">
+      <div class="login-form-inner">
+        <h2>Entrar</h2>
+        <p class="sub">Acesse sua área de trabalho com seu e-mail corporativo.</p>
+        <div class="field">
+          <label>E-mail</label>
+          <input type="email" placeholder="seu.nome@empresa.com.br" value="ana.designer@empresa.com.br">
+        </div>
+        <div class="field">
+          <label>Senha</label>
+          <input type="password" placeholder="••••••••" value="••••••••••">
+        </div>
+        <div class="login-row">
+          <label class="check"><input type="checkbox" checked> Manter conectado</label>
+          <a href="#" class="link">Esqueci minha senha</a>
+        </div>
+        <button class="btn-primary">
+          Entrar
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <div class="login-divider">ou continuar como</div>
+        <div class="role-pick">
+          <button>
+            <span class="rp-label">Designer</span>
+            <span class="rp-title">Equipe interna →</span>
+          </button>
+          <button>
+            <span class="rp-label">Doutor(a)</span>
+            <span class="rp-title">Cliente →</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SCREEN 2 — DESIGNER DASHBOARD
+     ========================================================= -->
+<section class="screen" id="des-dash">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <div class="sb-brand-mark">P</div>
+        <div class="sb-brand-name">Pauta</div>
+      </div>
+      <div class="sb-section">Trabalho</div>
+      <nav class="sb-nav">
+        <a class="active"><span class="ico">▦</span>Roteiros<span class="count">24</span></a>
+        <a><span class="ico">◐</span>Em edição<span class="count">7</span></a>
+        <a><span class="ico">✓</span>Aprovados<span class="count">63</span></a>
+        <a><span class="ico">⌚</span>Calendário</a>
+      </nav>
+      <div class="sb-section">Equipe</div>
+      <nav class="sb-nav">
+        <a><span class="ico">◍</span>Doutores<span class="count">42</span></a>
+        <a><span class="ico">◔</span>Designers<span class="count">6</span></a>
+      </nav>
+      <div class="sb-section">Sistema</div>
+      <nav class="sb-nav">
+        <a><span class="ico">▢</span>Drive</a>
+        <a><span class="ico">⚙</span>Configurações</a>
+      </nav>
+      <div class="sb-footer">
+        <div class="sb-user">
+          <div class="sb-avatar">AS</div>
+          <div class="sb-user-meta">
+            <span class="sb-user-name">Ana Soares</span>
+            <span class="sb-user-role">Designer · Estúdio</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <div class="main">
+      <div class="topbar">
+        <div class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input placeholder="Buscar roteiro, doutor, tag…">
+          <kbd>⌘K</kbd>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot"></span></button>
+          <button class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="btn btn-dark">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            Novo roteiro
+          </button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="page-head">
+          <div>
+            <div class="page-eyebrow">Quarta · 19.05.2026</div>
+            <h1 class="page-title">Roteiros <em>em produção</em></h1>
+            <p class="page-sub">Acompanhe o que está com cada doutor, o que chegou pra edição e o que já está pronto pra entrega.</p>
+          </div>
+          <button class="btn btn-ghost">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Exportar
+          </button>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label">Aguardando gravação</div>
+            <div class="stat-value">12</div>
+            <div class="stat-trend up">↑ 4 esta semana</div>
+            <div class="stat-bar" style="--w:60%"></div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Recebidos hoje</div>
+            <div class="stat-value">5</div>
+            <div class="stat-trend up">↑ 2 vs ontem</div>
+            <div class="stat-bar" style="--w:40%"></div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Em edição</div>
+            <div class="stat-value">7</div>
+            <div class="stat-trend down">↓ 1 vs ontem</div>
+            <div class="stat-bar" style="--w:55%"></div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Prontos · maio</div>
+            <div class="stat-value">31</div>
+            <div class="stat-trend up">↑ 18% vs abril</div>
+            <div class="stat-bar" style="--w:82%"></div>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-chip active">Todos<span class="cnt">24</span></div>
+          <div class="filter-chip"><span class="status pendente" style="padding:0;border:none;background:transparent"><span class="pip"></span></span>Pendentes<span class="cnt">12</span></div>
+          <div class="filter-chip"><span class="status gravado" style="padding:0;border:none;background:transparent"><span class="pip"></span></span>Gravados<span class="cnt">5</span></div>
+          <div class="filter-chip"><span class="status edicao" style="padding:0;border:none;background:transparent"><span class="pip"></span></span>Em edição<span class="cnt">7</span></div>
+          <div class="filter-chip" style="margin-left:auto;border-style:dashed">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 3H2l8 9.5V19l4 2v-8.5L22 3z"/></svg>
+            Filtros
+          </div>
+        </div>
+
+        <div class="roteiros">
+          <div class="rot-row header">
+            <span>Cód.</span>
+            <span>Título</span>
+            <span>Doutor</span>
+            <span>Status</span>
+            <span>Prazo</span>
+            <span></span>
+          </div>
+
+          <div class="rot-row">
+            <span class="rot-id">RT-0214</span>
+            <div>
+              <div class="rot-title">Tira-dúvidas sobre clareamento dental</div>
+              <div class="rot-snippet">3 cenas · explicar diferenças entre clareamento caseiro e de consultório, com foco em segurança…</div>
+            </div>
+            <div class="rot-doutor">
+              <div class="rot-avatar av-1">RM</div>
+              <div class="rot-doutor-meta">
+                <div class="rot-doutor-name">Dr. Renato Maia</div>
+                <div class="rot-doutor-spec">Odontologia</div>
+              </div>
+            </div>
+            <span class="status pendente"><span class="pip"></span>Aguardando gravação</span>
+            <div class="rot-date"><strong>21 maio</strong>em 2 dias</div>
+            <div class="rot-action"><span class="arrow">→</span></div>
+          </div>
+
+          <div class="rot-row">
+            <span class="rot-id">RT-0213</span>
+            <div>
+              <div class="rot-title">Por que harmonização facial não é “só preenchimento”</div>
+              <div class="rot-snippet">Vídeo institucional · roteiro em tom mais sério, citação ao CFM, sem demonstrar procedimentos…</div>
+            </div>
+            <div class="rot-doutor">
+              <div class="rot-avatar av-2">JC</div>
+              <div class="rot-doutor-meta">
+                <div class="rot-doutor-name">Dra. Juliana Costa</div>
+                <div class="rot-doutor-spec">Dermatologia</div>
+              </div>
+            </div>
+            <span class="status gravado"><span class="pip"></span>Gravado · pronto pra edição</span>
+            <div class="rot-date"><strong>Hoje</strong>recebido 11:42</div>
+            <div class="rot-action"><span class="arrow">→</span></div>
+          </div>
+
+          <div class="rot-row">
+            <span class="rot-id">RT-0212</span>
+            <div>
+              <div class="rot-title">Carrossel · 5 sinais de que sua coluna pede ajuda</div>
+              <div class="rot-snippet">Foto + texto · doutor envia 5 fotos em ambiente clínico, captadas com luz natural…</div>
+            </div>
+            <div class="rot-doutor">
+              <div class="rot-avatar av-3">PS</div>
+              <div class="rot-doutor-meta">
+                <div class="rot-doutor-name">Dr. Paulo Sá</div>
+                <div class="rot-doutor-spec">Ortopedia</div>
+              </div>
+            </div>
+            <span class="status edicao"><span class="pip"></span>Em edição</span>
+            <div class="rot-date"><strong>23 maio</strong>em 4 dias</div>
+            <div class="rot-action"><span class="arrow">→</span></div>
+          </div>
+
+          <div class="rot-row">
+            <span class="rot-id">RT-0211</span>
+            <div>
+              <div class="rot-title">Quando a gastrite vira algo maior — sinais de alerta</div>
+              <div class="rot-snippet">Reels · 45s · texto direto, sem termos técnicos, encerrar com convite pra consulta…</div>
+            </div>
+            <div class="rot-doutor">
+              <div class="rot-avatar av-4">CB</div>
+              <div class="rot-doutor-meta">
+                <div class="rot-doutor-name">Dra. Carla Bittencourt</div>
+                <div class="rot-doutor-spec">Gastroenterologia</div>
+              </div>
+            </div>
+            <span class="status pendente"><span class="pip"></span>Aguardando gravação</span>
+            <div class="rot-date"><strong>22 maio</strong>em 3 dias</div>
+            <div class="rot-action"><span class="arrow">→</span></div>
+          </div>
+
+          <div class="rot-row">
+            <span class="rot-id">RT-0210</span>
+            <div>
+              <div class="rot-title">Mitos sobre uso contínuo de antialérgicos</div>
+              <div class="rot-snippet">Vídeo educativo · 1m20s · doutor responde 3 perguntas que recebeu de pacientes…</div>
+            </div>
+            <div class="rot-doutor">
+              <div class="rot-avatar av-5">LF</div>
+              <div class="rot-doutor-meta">
+                <div class="rot-doutor-name">Dr. Lucas Ferraz</div>
+                <div class="rot-doutor-spec">Alergologia</div>
+              </div>
+            </div>
+            <span class="status pronto"><span class="pip"></span>Pronto pra entrega</span>
+            <div class="rot-date"><strong>Ontem</strong>finalizado</div>
+            <div class="rot-action"><span class="arrow">→</span></div>
+          </div>
+
+          <div class="rot-row">
+            <span class="rot-id">RT-0209</span>
+            <div>
+              <div class="rot-title">Antes & depois — limites éticos e o que mostrar</div>
+              <div class="rot-snippet">Vídeo posicional sobre comunicação ética em redes — cenário neutro, sem identificar pacientes…</div>
+            </div>
+            <div class="rot-doutor">
+              <div class="rot-avatar av-2">JC</div>
+              <div class="rot-doutor-meta">
+                <div class="rot-doutor-name">Dra. Juliana Costa</div>
+                <div class="rot-doutor-spec">Dermatologia</div>
+              </div>
+            </div>
+            <span class="status edicao"><span class="pip"></span>Em edição</span>
+            <div class="rot-date"><strong>25 maio</strong>em 6 dias</div>
+            <div class="rot-action"><span class="arrow">→</span></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SCREEN 3 — DESIGNER: NOVO ROTEIRO
+     ========================================================= -->
+<section class="screen" id="des-novo">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <div class="sb-brand-mark">P</div>
+        <div class="sb-brand-name">Pauta</div>
+      </div>
+      <div class="sb-section">Trabalho</div>
+      <nav class="sb-nav">
+        <a><span class="ico">▦</span>Roteiros<span class="count">24</span></a>
+        <a><span class="ico">◐</span>Em edição<span class="count">7</span></a>
+        <a><span class="ico">✓</span>Aprovados<span class="count">63</span></a>
+        <a><span class="ico">⌚</span>Calendário</a>
+      </nav>
+      <div class="sb-section">Equipe</div>
+      <nav class="sb-nav">
+        <a><span class="ico">◍</span>Doutores<span class="count">42</span></a>
+        <a><span class="ico">◔</span>Designers<span class="count">6</span></a>
+      </nav>
+      <div class="sb-footer">
+        <div class="sb-user">
+          <div class="sb-avatar">AS</div>
+          <div class="sb-user-meta">
+            <span class="sb-user-name">Ana Soares</span>
+            <span class="sb-user-role">Designer · Estúdio</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <div class="main">
+      <div class="topbar">
+        <a class="doc-back" style="margin:0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Voltar pra roteiros
+        </a>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost">Salvar rascunho</button>
+          <button class="btn btn-dark">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            Enviar pro doutor
+          </button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="page-head">
+          <div>
+            <div class="page-eyebrow">Novo · Rascunho</div>
+            <h1 class="page-title">Escreva o <em>roteiro</em></h1>
+            <p class="page-sub">Defina o doutor, o objetivo e o conteúdo. Quando enviar, ele recebe notificação e acesso pelo painel dele.</p>
+          </div>
+        </div>
+
+        <div class="new-grid">
+          <div class="form-card">
+            <div class="form-section">
+              <h3>O básico</h3>
+              <p class="help">Como esse roteiro vai aparecer no painel do doutor.</p>
+              <div class="field-block">
+                <label>Título do roteiro</label>
+                <input class="input" placeholder="Ex: Tira-dúvidas sobre clareamento dental" value="Quando a gastrite vira algo maior — sinais de alerta">
+              </div>
+              <div class="field-row">
+                <div class="field-block">
+                  <label>Doutor</label>
+                  <select class="select">
+                    <option>Dra. Carla Bittencourt · Gastroenterologia</option>
+                    <option>Dr. Renato Maia · Odontologia</option>
+                    <option>Dra. Juliana Costa · Dermatologia</option>
+                  </select>
+                </div>
+                <div class="field-block">
+                  <label>Formato</label>
+                  <select class="select">
+                    <option>Reels — vídeo vertical · 45s</option>
+                    <option>Vídeo institucional · 1–2min</option>
+                    <option>Carrossel — fotos + texto</option>
+                    <option>Foto única</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field-block">
+                  <label>Data limite pra gravar</label>
+                  <input class="input" type="text" value="22 / 05 / 2026">
+                </div>
+                <div class="field-block">
+                  <label>Prioridade</label>
+                  <select class="select">
+                    <option>Normal</option>
+                    <option>Urgente</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3>Roteiro</h3>
+              <p class="help">Escreva exatamente como o doutor deve falar. Quebre em cenas pra facilitar a gravação.</p>
+              <div class="field-block">
+                <label>Cena 1 — Abertura</label>
+                <textarea class="textarea">"Você sabia que aquela queimação no estômago que volta toda semana pode estar te dizendo algo importante? Eu sou a Dra. Carla, gastroenterologista, e hoje vou te mostrar 3 sinais que você não pode ignorar."</textarea>
+              </div>
+              <div class="field-block">
+                <label>Cena 2 — Conteúdo</label>
+                <textarea class="textarea">"O primeiro sinal é quando o desconforto começa a aparecer mesmo em jejum. O segundo é quando você nota perda de apetite — e o terceiro, escuro como borra de café no que você devolve ao banheiro. Esses três juntos pedem investigação."</textarea>
+              </div>
+              <div class="field-block">
+                <label>Cena 3 — Encerramento</label>
+                <textarea class="textarea" style="min-height:80px">"Se você se reconheceu em algum desses sinais, não espere. Marca uma avaliação no link da bio. Cuidar cedo é mais simples — e mais barato — do que tratar tarde."</textarea>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3>Referências e observações</h3>
+              <p class="help">Tom, cenário, observações ao doutor. Anexar exemplos visuais ajuda muito.</p>
+              <div class="field-block">
+                <label>Tom da gravação</label>
+                <div class="tags">
+                  <span class="tag selected">Acolhedor</span>
+                  <span class="tag selected">Educativo</span>
+                  <span class="tag">Bem-humorado</span>
+                  <span class="tag">Sério</span>
+                  <span class="tag">Inspirador</span>
+                </div>
+              </div>
+              <div class="field-block">
+                <label>Anexos (referência visual)</label>
+                <div class="upload-zone">
+                  <div class="ico-up">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                  </div>
+                  <h4>Arraste fotos, vídeos ou PDFs</h4>
+                  <p>ou clique pra escolher · até 50MB cada</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-ghost">Cancelar</button>
+              <button class="btn btn-ghost">Salvar rascunho</button>
+              <button class="btn btn-dark">
+                Enviar pro doutor
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="side-card">
+              <h4><span class="dot-c"></span>O que o doutor vê</h4>
+              <p>Quando você enviar, a Dra. Carla recebe um e-mail e uma notificação no painel dela. Ela pode ler o roteiro pelo celular e gravar quando quiser.</p>
+            </div>
+            <div class="side-card">
+              <h4>Boas práticas</h4>
+              <ul>
+                <li><span class="num">1</span><span>Quebre o roteiro em cenas curtas — facilita memorizar.</span></li>
+                <li><span class="num">2</span><span>Evite jargões médicos sem explicação.</span></li>
+                <li><span class="num">3</span><span>Termine com um chamado pra ação claro.</span></li>
+                <li><span class="num">4</span><span>Anexe uma referência visual quando possível.</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SCREEN 4 — DOUTOR DASHBOARD
+     ========================================================= -->
+<section class="screen" id="dou-dash">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <div class="sb-brand-mark">P</div>
+        <div class="sb-brand-name">Pauta</div>
+      </div>
+      <div class="sb-section">Meu painel</div>
+      <nav class="sb-nav">
+        <a class="active"><span class="ico">▣</span>Roteiros pendentes<span class="count">3</span></a>
+        <a><span class="ico">↻</span>Em produção<span class="count">2</span></a>
+        <a><span class="ico">✓</span>Publicados<span class="count">28</span></a>
+        <a><span class="ico">⌚</span>Histórico</a>
+      </nav>
+      <div class="sb-section">Conta</div>
+      <nav class="sb-nav">
+        <a><span class="ico">◍</span>Meu perfil</a>
+        <a><span class="ico">⚙</span>Notificações</a>
+      </nav>
+      <div class="sb-footer">
+        <div class="sb-user">
+          <div class="sb-avatar av-4">CB</div>
+          <div class="sb-user-meta">
+            <span class="sb-user-name">Dra. Carla B.</span>
+            <span class="sb-user-role">Gastroenterologia</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <div class="main">
+      <div class="topbar">
+        <div class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input placeholder="Buscar nos meus roteiros…">
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot"></span></button>
+        </div>
+      </div>
+      <div class="dou-wrap">
+        <div class="dou-hero">
+          <div class="page-eyebrow">Quarta · 19.05.2026 · 14:23</div>
+          <div class="dou-greet">Olá, <em>Dra. Carla.</em><br>Você tem 3 roteiros esperando.</div>
+          <p class="dou-sub">Quando estiver pronta, é só abrir um deles, gravar pelo celular e enviar. Nós cuidamos da edição e do resto.</p>
+          <div class="dou-summary">
+            <div class="dou-summary-item">
+              <div class="ds-num" style="color:var(--accent)">3</div>
+              <div class="ds-lbl">Aguardando<br>sua gravação</div>
+            </div>
+            <div class="dou-summary-item">
+              <div class="ds-num" style="color:var(--ocean)">2</div>
+              <div class="ds-lbl">Em produção<br>com a equipe</div>
+            </div>
+            <div class="dou-summary-item">
+              <div class="ds-num" style="color:var(--forest)">28</div>
+              <div class="ds-lbl">Publicados<br>no total</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dou-content">
+          <div class="dou-section-title">
+            <h2>Aguardando você <em>· 3</em></h2>
+            <a class="link">Ver tudo →</a>
+          </div>
+
+          <div class="dou-cards">
+
+            <div class="dou-card urgent">
+              <div class="dou-card-top">
+                <span class="dou-card-id">RT-0211</span>
+                <span class="status pendente"><span class="pip"></span>Urgente</span>
+              </div>
+              <h3 class="dou-card-title">Quando a gastrite vira algo maior — sinais de alerta</h3>
+              <p class="dou-card-desc">Reels de 45s · 3 sinais de que algo passou de gastrite e merece investigação. Tom acolhedor, sem jargões.</p>
+              <div class="dou-card-meta">
+                <span class="meta-pill">▶ Reels · vertical</span>
+                <span class="meta-pill">⏱ 45 segundos</span>
+                <span class="meta-pill">◐ 3 cenas</span>
+              </div>
+              <div class="dou-card-foot">
+                <span class="deadline">Prazo: <strong>22 maio · sexta</strong></span>
+                <span class="dou-card-cta">Abrir roteiro →</span>
+              </div>
+            </div>
+
+            <div class="dou-card">
+              <div class="dou-card-top">
+                <span class="dou-card-id">RT-0218</span>
+                <span class="status pendente"><span class="pip"></span>Aguardando</span>
+              </div>
+              <h3 class="dou-card-title">5 alimentos que não pioram refluxo (e os 5 que pioram)</h3>
+              <p class="dou-card-desc">Carrossel · fotos suas em consultório + texto que a equipe diagrama. Enviar 5 fotos verticais.</p>
+              <div class="dou-card-meta">
+                <span class="meta-pill">▦ Carrossel · 10 telas</span>
+                <span class="meta-pill">◯ 5 fotos</span>
+              </div>
+              <div class="dou-card-foot">
+                <span class="deadline">Prazo: <strong>27 maio · terça</strong></span>
+                <span class="dou-card-cta">Abrir roteiro →</span>
+              </div>
+            </div>
+
+            <div class="dou-card">
+              <div class="dou-card-top">
+                <span class="dou-card-id">RT-0220</span>
+                <span class="status pendente"><span class="pip"></span>Aguardando</span>
+              </div>
+              <h3 class="dou-card-title">Mitos sobre H. pylori — o que pesquisa diz em 2026</h3>
+              <p class="dou-card-desc">Vídeo educativo · 1m30s · você responde 3 perguntas comuns. Cenário do consultório, jaleco.</p>
+              <div class="dou-card-meta">
+                <span class="meta-pill">▶ Vídeo · 1m30</span>
+                <span class="meta-pill">◐ 3 cenas</span>
+              </div>
+              <div class="dou-card-foot">
+                <span class="deadline">Prazo: <strong>30 maio · sexta</strong></span>
+                <span class="dou-card-cta">Abrir roteiro →</span>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="dou-section-title" style="margin-top:48px">
+            <h2>Em produção <em>· 2</em></h2>
+          </div>
+
+          <div class="dou-cards">
+
+            <div class="dou-card">
+              <div class="dou-card-top">
+                <span class="dou-card-id">RT-0205</span>
+                <span class="status edicao"><span class="pip"></span>Em edição</span>
+              </div>
+              <h3 class="dou-card-title">3 perguntas comuns sobre endoscopia</h3>
+              <p class="dou-card-desc">Você gravou em 17/05 · equipe está editando. Você recebe pré-visualização antes de publicar.</p>
+              <div class="dou-card-foot">
+                <span class="deadline">Estimativa: <strong>21 maio</strong></span>
+                <span class="dou-card-cta">Ver detalhes →</span>
+              </div>
+            </div>
+
+            <div class="dou-card">
+              <div class="dou-card-top">
+                <span class="dou-card-id">RT-0198</span>
+                <span class="status pronto"><span class="pip"></span>Pronto · revisar</span>
+              </div>
+              <h3 class="dou-card-title">Diferença entre azia e refluxo</h3>
+              <p class="dou-card-desc">Pré-visualização da equipe está disponível pra sua aprovação.</p>
+              <div class="dou-card-foot">
+                <span class="deadline">Aguarda <strong>sua aprovação</strong></span>
+                <span class="dou-card-cta">Revisar →</span>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SCREEN 5 — DOUTOR ROTEIRO + UPLOAD
+     ========================================================= -->
+<section class="screen" id="dou-rot">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <div class="sb-brand-mark">P</div>
+        <div class="sb-brand-name">Pauta</div>
+      </div>
+      <div class="sb-section">Meu painel</div>
+      <nav class="sb-nav">
+        <a><span class="ico">▣</span>Roteiros pendentes<span class="count">3</span></a>
+        <a><span class="ico">↻</span>Em produção<span class="count">2</span></a>
+        <a><span class="ico">✓</span>Publicados<span class="count">28</span></a>
+      </nav>
+      <div class="sb-footer">
+        <div class="sb-user">
+          <div class="sb-avatar av-4">CB</div>
+          <div class="sb-user-meta">
+            <span class="sb-user-name">Dra. Carla B.</span>
+            <span class="sb-user-role">Gastroenterologia</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <div class="main">
+      <div class="topbar">
+        <a class="doc-back" style="margin:0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Voltar
+        </a>
+        <div class="topbar-actions">
+          <button class="icon-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="19" cy="12" r="3"/><circle cx="5" cy="12" r="3"/></svg></button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="doc-head">
+          <div>
+            <div class="doc-meta-line">
+              <span class="doc-id">RT-0211</span>
+              <span class="status pendente"><span class="pip"></span>Aguardando sua gravação</span>
+              <span style="color:var(--muted);font-size:13px">· Prazo: <strong style="color:var(--accent)">22 maio · sexta</strong></span>
+            </div>
+            <h1 class="doc-title">Quando a gastrite vira <em>algo maior</em><br>— sinais de alerta</h1>
+            <div class="doc-by">
+              <div class="rot-avatar av-1">AS</div>
+              Roteiro escrito por <strong style="color:var(--ink);font-weight:500">Ana Soares</strong> · enviado ontem
+            </div>
+          </div>
+          <div class="doc-actions">
+            <button class="btn btn-ghost">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              Baixar PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="doc-grid">
+          <article class="doc-script">
+
+            <div class="scene">Cena 01 · Abertura · ~10s</div>
+            <h3>"Você sabia?"</h3>
+            <p>"Você sabia que aquela queimação no estômago que volta toda semana pode estar te dizendo algo importante? Eu sou a Dra. Carla, gastroenterologista, e hoje vou te mostrar <strong>três sinais</strong> que você não pode ignorar."</p>
+
+            <div class="scene">Cena 02 · Conteúdo · ~25s</div>
+            <h3>Os três sinais</h3>
+            <p>"O primeiro sinal é quando o desconforto começa a aparecer <strong>mesmo em jejum</strong>. O segundo é quando você nota <strong>perda de apetite</strong>. E o terceiro — esse é o mais importante — é quando algo <strong>escuro, parecido com borra de café</strong>, aparece no que você devolve ao banheiro."</p>
+            <p style="color:var(--muted);font-size:14px;font-style:italic">"Esses três sinais juntos pedem investigação. Não é o fim do mundo, mas pede atenção."</p>
+
+            <div class="scene">Cena 03 · Encerramento · ~10s</div>
+            <h3>Chamado pra ação</h3>
+            <p>"Se você se reconheceu em algum desses sinais, não espere. Marca uma avaliação no link da bio. <strong>Cuidar cedo é mais simples — e mais barato — do que tratar tarde.</strong>"</p>
+          </article>
+
+          <aside class="doc-side">
+            <div class="upload-big">
+              <div class="upload-big-eyebrow">— Quando terminar de gravar</div>
+              <h3>Envie seu vídeo pra equipe</h3>
+              <p>Pode gravar pelo celular mesmo. A equipe edita e te manda a prévia antes de publicar.</p>
+              <div class="upload-actions">
+                <button class="upload-btn">
+                  <span class="ico-big">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M23 7l-7 5 7 5V7zM1 5h15a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H1V5z"/></svg>
+                  </span>
+                  <span class="upload-btn-text">
+                    <strong>Enviar vídeo</strong>
+                    <span>Do celular ou computador · até 500MB</span>
+                  </span>
+                </button>
+                <button class="upload-btn">
+                  <span class="ico-big" style="background:var(--ocean)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                  </span>
+                  <span class="upload-btn-text">
+                    <strong>Enviar fotos</strong>
+                    <span>JPG, PNG · até 50MB cada</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="checklist">
+              <h4>Antes de gravar</h4>
+              <ul>
+                <li class="done"><span class="chk">✓</span><span>Roteiro enviado</span></li>
+                <li><span class="chk"></span><span>Decorar as cenas (não precisa ser ao pé da letra)</span></li>
+                <li><span class="chk"></span><span>Local com boa luz natural</span></li>
+                <li><span class="chk"></span><span>Áudio sem eco — fugir de banheiros, cozinhas</span></li>
+                <li><span class="chk"></span><span>Celular na vertical, apoiado</span></li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('.proto-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.screen;
+      document.querySelectorAll('.proto-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(target).classList.add('active');
+      window.scrollTo({top:0,behavior:'instant'});
+    });
+  });
+
+  // keyboard nav: arrows / numbers
+  document.addEventListener('keydown', e => {
+    const tabs = [...document.querySelectorAll('.proto-tab')];
+    const idx = tabs.findIndex(t => t.classList.contains('active'));
+    if(e.key === 'ArrowRight' && idx < tabs.length - 1) tabs[idx+1].click();
+    if(e.key === 'ArrowLeft' && idx > 0) tabs[idx-1].click();
+    if(/^[1-5]$/.test(e.key)) tabs[+e.key - 1]?.click();
+  });
+</script>
+</body>
+</html>
